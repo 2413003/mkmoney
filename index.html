@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>MK Money</title>
+<meta name="description" content="See what to do next with your money, and when you’ll reach your goals.">
+<link rel="canonical" href="https://2413003.github.io/mkmoney/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://2413003.github.io/mkmoney/">
+<meta property="og:title" content="MK Money">
+<meta property="og:description" content="See what to do next with your money, and when you’ll reach your goals.">
+<meta property="og:image" content="https://2413003.github.io/mkmoney/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400..700&display=swap">
+<style>
+/* The four colours are the £5, £50, £20 and £10 notes. */
+:root{color-scheme:light;--bg:#fff;--ink:#000;--soft:#5f5f66;--tint:18%;--fill:#f4f4f6;--line:#dcdce1;--empty:#e7e7eb;
+  --net:#00799a;--debt:#cf1f3c;--goal:#6a3bbd;--invest:#c24e00}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#a5a5ad;--tint:34%;--fill:#1c1c1e;--line:#39393d;--empty:#2b2b2e;--net:#1e9dc3;--debt:#e5485f;--goal:#9169e0;--invest:#dd7020}}
+@property --f{syntax:'<number>';inherits:false;initial-value:0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h2{font-size:20px;line-height:1.2;letter-spacing:-.02em;font-weight:600}
+small{display:block;font-size:14px;color:var(--soft)}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--net);outline-offset:3px;border-radius:8px}
+header,main,footer{display:block;max-width:600px;margin-inline:auto;padding-inline:20px}
+header{display:flex;align-items:center;justify-content:space-between;min-height:60px}
+h1{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;letter-spacing:-.02em}
+h1 svg{flex:none;width:24px;height:24px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#0e9558" d="M64 39.717L64 40.574L55.426 55.426L40.574 64L39.717 64L37.861 56.303L56.303 37.861Z"/><path fill="#1a9e61" d="M63.571 22.683L64 23.426L64 40.574L56.148 38.47L55.978 24.924ZM40.574 64L23.426 64L22.683 63.571L24.924 55.978L38.47 56.148Z"/><path fill="#2baf70" d="M54.683 8.146L55.426 8.574L64 23.426L56.148 25.53L49.227 13.883ZM23.426 64L8.574 55.426L8.146 54.683L13.883 49.227L25.53 56.148Z"/><path fill="#3bc382" d="M39.717 0L40.574 0L55.426 8.574L49.678 14.322L37.861 7.697ZM8.574 55.426L0 40.574L0 39.717L7.697 37.861L14.322 49.678Z"/><path fill="#48d592" d="M22.683 0.429L23.426 0L40.574 0L38.47 7.852L24.924 8.022ZM0 40.574L0 23.426L0.429 22.683L8.022 24.924L7.852 38.47Z"/><path fill="#4fe09b" d="M0 23.426L8.574 8.574L23.426 0L25.53 7.852L7.852 25.53Z"/><circle cx="32" cy="32" r="26" fill="#00432b"/><path fill="#fff" d="M23.1 25.5A11.3 11.3 0 0 1 45.7 25.5V27.5H39.5V25.5A5.1 5.6 0 0 0 29.3 25.5V31.2H39.5V36.9H29.3V38.7A11 11 0 0 1 28.197 43.5H45.7V49.2H18.3V43.5A4.8 4.8 0 0 0 23.1 38.7V36.9H18.3V31.2H23.1Z"/></svg>MK Money</h1></header>
+<main>
+
+<style>
+/* A money field grows with its number: the ::after copy sets the width. */
+.m{display:inline-grid;grid-template-columns:auto minmax(1ch,auto);align-items:center}
+.m::before{content:'£'}
+.m::after{content:attr(data-v);grid-area:1/2;visibility:hidden;white-space:pre;padding-right:2px}
+.m input{grid-area:1/2;width:0;min-width:100%;border:0;background:none;padding:0;outline:0;font-size:inherit;border-radius:0}
+#note a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+#top label{display:block;color:var(--soft);padding-top:8px}
+#top .m{font-weight:600;letter-spacing:-.05em;line-height:1.15;font-size:clamp(34px,calc((min(100vw,600px) - 40px)/(var(--n,4)*.7)),88px)}
+#top .m:focus-within{box-shadow:0 3px 0 var(--net)}
+#slide{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:2px 0 0;background:none;cursor:pointer;touch-action:pan-y}
+#slide::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--c) var(--p),var(--empty) 0)}
+#slide::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--c) var(--p),var(--empty) 0)}
+#slide::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.22)}
+#slide::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.22)}
+</style>
+<section id="top">
+  <label for="have">How much do you have saved?</label>
+  <span class="m" data-v="700"><input id="have" inputmode="numeric" autocomplete="off" value="700"></span>
+  <input type="range" id="slide" min="0" max="1000" value="140" aria-label="Amount saved">
+  <small id="note"><span></span><a href="#numbers" hidden>Now add the rest of your numbers</a></small>
+</section>
+
+<style>
+#pots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(60px,1fr);align-items:start;gap:12px;margin:22px -20px 0;padding:4px 20px;overflow-x:auto;scrollbar-width:none}
+#pots::-webkit-scrollbar{display:none}
+#pots.tight{gap:8px}
+#pots.tight .pot{font-size:13px;letter-spacing:-.025em}
+.pot{--e:var(--empty);display:block;text-align:left;font-size:14px;line-height:1.35;color:var(--soft)}
+.pot em{display:block;font-style:normal;font-size:13px;white-space:nowrap}
+.pot b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600}
+.stack{display:flex;flex-direction:column-reverse;gap:4px;margin:6px 0 10px}
+.stack i{height:clamp(10px,1.7vh,15px);border-radius:3px;transition:--f .16s linear,background-color .2s;
+  background:linear-gradient(to right,var(--c) calc(var(--f)*100%),transparent 0) var(--e)}
+.pot[aria-pressed=true]{color:var(--ink)}
+/* No goal yet: a plus on the stack */
+.pot[data-k=add] .stack{position:relative}
+.pot[data-k=add] .stack::after{content:'';position:absolute;inset:0;width:44px;height:44px;margin:auto;border-radius:50%;background:linear-gradient(var(--ink),var(--ink)) center/16px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 16px no-repeat,var(--bg)}
+@supports(color:color-mix(in srgb,red,blue)){.pot[aria-pressed=true]{--e:color-mix(in srgb,var(--c) var(--tint),var(--bg))}}
+</style>
+<section id="pots" role="group" aria-label="Where your money goes"></section>
+
+<style>
+#step{position:relative;margin-top:14px;padding:24px 22px 26px;border-radius:26px;background:var(--fc);color:#fff;transition:background-color .25s}
+#step::before{content:'';position:absolute;top:-7px;left:var(--x,20%);width:18px;height:18px;margin-left:-9px;border-radius:4px;background:inherit;transform:rotate(45deg);transition:left .25s}
+#step h2{font-size:clamp(27px,7.4vw,34px);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+#step p{padding-top:10px;max-width:46ch;text-wrap:pretty}
+#step h3{font-size:14px;font-weight:600;padding-top:22px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:12px;font-size:15px;padding-top:10px}
+.bar b{font-weight:600}
+.bar i{flex:0 0 100%;margin-top:5px}
+.bar i::before{content:'';display:block;height:12px;border-radius:3px;width:max(5px,var(--w));background:#fff;transition:width .2s}
+.bar.less i::before{background:rgba(255,255,255,.45)}
+</style>
+<section id="step">
+  <h2 id="title" aria-live="polite"></h2>
+  <p id="body"></p>
+  <h3 id="head"></h3>
+  <div id="why"></div>
+</section>
+
+<style>
+#do,#numbers,#goals{padding-top:38px}
+.list{list-style:none;margin-top:12px;background:var(--fill);border-radius:20px;padding-inline:18px}
+.list>*+*{border-top:1px solid var(--line)}
+#todo li{padding-block:15px}
+#todo b{font-weight:600}
+#todo p{color:var(--soft);font-size:15px}
+#todo a{color:var(--ink);font-size:15px;font-weight:600;text-underline-offset:3px;display:inline-block;padding-block:11px;margin:-2px 18px -8px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding-block:8px}
+.row .m{font-weight:600;font-size:18px;min-height:44px;flex:none}
+label.row{cursor:text}
+.row:focus-within .m,.goal .m:focus-within{color:var(--net)}
+</style>
+<section id="do">
+  <h2>What to do</h2>
+  <ul class="list" id="todo"></ul>
+</section>
+
+<section id="numbers">
+  <h2>Your numbers</h2>
+  <div class="list">
+    <label class="row"><span>I can save each month</span><span class="m" data-v="200"><input id="save" inputmode="numeric" autocomplete="off" value="200"></span></label>
+    <label class="row"><span>I spend each month<small>rent, food, bills, travel</small></span><span class="m" data-v="1,200"><input id="spend" inputmode="numeric" autocomplete="off" value="1,200"></span></label>
+    <label class="row"><span>I owe on cards or overdraft<small>not mortgages or student loans</small></span><span class="m" data-v="0"><input id="debt" inputmode="numeric" autocomplete="off" value="0"></span></label>
+  </div>
+</section>
+
+<style>
+.goal>div{flex:1}
+.goal .name{display:block;width:100%;border:0;background:none;padding:0;outline:0;border-radius:0;text-overflow:ellipsis}
+.goal .name:focus{box-shadow:0 2px 0 var(--net)}
+.goal .x{flex:none;width:44px;height:44px;margin-right:-14px;color:var(--soft)}
+.goal .x svg,#add svg{display:block;width:16px;height:16px;margin:auto;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+#add{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;font-weight:600}
+#add svg{margin:0}
+#add[aria-expanded=true] svg{transform:rotate(45deg)}
+#ask{display:block;border:0;padding:18px 0 14px;font-weight:600}
+#kinds{display:flex;flex-wrap:wrap;gap:8px;border:0;padding-bottom:18px}
+#kinds button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--bg);font-size:15px}
+[hidden]{display:none!important}
+</style>
+<section id="goals">
+  <h2>Goals</h2>
+  <div class="list">
+    <div id="rows"></div>
+    <b id="ask">What are you saving for?</b>
+    <button id="add" aria-expanded="false" aria-controls="kinds"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>Add a goal</button>
+    <div id="kinds" hidden></div>
+  </div>
+</section>
+</main>
+
+<style>
+#rows .goal+.goal{border-top:1px solid var(--line)}
+footer{padding-block:34px 60px;font-size:14px;color:var(--soft)}
+footer button{display:block;min-height:44px;margin-top:8px;font-size:15px;font-weight:600;color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:20px;min-height:52px;padding:0 8px 0 20px;border-radius:26px;background:var(--ink);color:var(--bg);white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#toast button{min-height:44px;padding:0 14px;font-weight:600}
+/* Wide screens: the number and stacks on the left, the next step beside them, the lists in a row below. */
+@media(min-width:960px){
+  header,main,footer{max-width:1160px;padding-inline:32px}
+  main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:28px;padding-top:12px}
+  #top,#pots{grid-column:1/4}#top{padding-right:20px}#pots{margin:22px 0 0;padding:4px 20px 4px 0;gap:16px}
+  #top .m{font-size:min(104px,calc(500px/(var(--n,4)*.7)))}
+  #step{grid-column:4/7;grid-row:1/3;margin:0;padding:40px;border-radius:32px;display:flex;flex-direction:column}
+  #step::before{display:none}
+  #step h2{font-size:44px}#step p{font-size:18px;padding-top:16px}#step h3{font-size:16px;margin-top:auto;padding-top:32px}
+  .bar{font-size:17px;padding-top:14px}.bar i::before{height:18px}
+  #do,#numbers,#goals{grid-column:span 2;padding-top:48px}
+  footer p{max-width:70ch}
+}
+</style>
+<footer>
+  <p>General guidance for the UK, not personal financial advice. Dates leave out interest and bonuses. Growth assumes 5% a year after inflation for shares and none for savings, and isn’t guaranteed. Rules checked December 2026.</p>
+  <button id="reset">Start again</button>
+</footer>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>
+{
+/* === Money rules, checked 20 December 2026. Update them here. === */
+const RULES = {
+  first: 1000,      // first cushion, saved before tackling debt
+  months: 3,        // months of essentials in a safety net (MoneyHelper)
+  growth: .05,      // shares, a year after inflation: a little under the long-run average
+  card: .25,        // card interest a year (Bank of England average quoted rate: 24.7%)
+  savings: .04,     // savings interest a year (Bank Rate)
+  isa: 20000,       // ISA allowance each tax year
+  fscs: 120000,     // protected per person at each bank
+  advice: 100000,   // invested amount where a regulated adviser is worth suggesting
+};
+const LINKS = {
+  jobs: ['See what other jobs pay', 'https://nationalcareers.service.gov.uk/explore-careers'],
+  help: ['Check Help to Save', 'https://www.gov.uk/get-help-savings-low-income'],
+  savings: ['Choosing an account', 'https://www.moneyhelper.org.uk/en/savings/types-of-savings/emergency-savings-how-much-is-enough.html'],
+  pension: ['Workplace pensions', 'https://www.gov.uk/workplace-pensions'],
+  step: ['StepChange', 'https://www.stepchange.org/'],
+  local: ['MK Money Lifeline', 'https://www.mkmoneylifeline.org.uk/'],
+  lisa: ['Lifetime ISA rules', 'https://www.gov.uk/lifetime-isa'],
+  isa: ['How ISAs work', 'https://www.gov.uk/individual-savings-accounts'],
+  fca: ['Search the FCA register', 'https://register.fca.org.uk/'],
+  fscs: ['Check your banks', 'https://www.fscs.org.uk/check/check-your-money-is-protected/'],
+};
+const KINDS = [['First home', 20000], ['Holiday', 1500], ['Wedding', 10000], ['Car', 5000], ['Business', 5000], ['Something else', 1000]];
+
+const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
+const tiny = n => n < 1000 ? gbp(n) : n < 1e6 ? '£' + +(n / 1000).toFixed(n < 100000 ? 1 : 0) + 'k' : '£' + +(n / 1e6).toFixed(1) + 'm';
+const about = n => { const r = n < 1000 ? 5 : n < 10000 ? 100 : n < 1e6 ? 1000 : 10000; return 'about ' + gbp(Math.round(n / r) * r); };
+const when = (m, month = 'long') => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + m, 1).toLocaleDateString('en-GB', { month, year: 'numeric' }); };
+const netTarget = s => Math.max(RULES.first, s.spend * RULES.months);
+
+/* Fill the pots in order: first £1,000, debt, rest of the safety net, goals, then investing. */
+function split(s) {
+  let left = s.have;
+  const take = n => { const x = Math.min(left, n); left -= x; return x; };
+  const first = take(RULES.first), debt = take(s.debt), net = first + take(netTarget(s) - RULES.first);
+  return { net, debt, goals: s.goals.map(g => take(g.amount)), invest: left };
+}
+
+/* Months until each pot is full (0 = already, null = never). What's owed gathers interest every month. */
+function timeline(s, save = s.save) {
+  const got = split(s);
+  const queue = [
+    ['first', Math.max(0, RULES.first - got.net)],
+    ['debt', s.debt - got.debt],
+    ['net', netTarget(s) - Math.max(got.net, RULES.first)],
+    ...s.goals.map((g, i) => ['g' + i, g.amount - got.goals[i]]),
+  ];
+  const t = {};
+  for (const [k, n] of queue) t[k] = n > 0 ? null : 0;
+  for (let m = 1; m <= 720; m++) {
+    let cash = save;
+    queue[1][1] *= 1 + RULES.card / 12;
+    for (const q of queue) {
+      const x = Math.min(cash, q[1]);
+      cash -= x; q[1] -= x;
+      if (t[q[0]] === null && q[1] < .005) { q[1] = 0; t[q[0]] = m; }
+      if (q[1] > 0) break;
+    }
+    if (!queue.some(q => q[1] > 0)) break;
+  }
+  return t;
+}
+
+/* Months to reach a goal if its own money is invested once the pots before it are full. */
+function invested(s, i) {
+  const t = timeline(s), before = i ? t['g' + (i - 1)] : t.net;
+  let pot = split(s).goals[i], m = 0;
+  while (pot < s.goals[i].amount && m < 720) { pot = pot * (1 + RULES.growth) ** (1 / 12) + s.save; m++; }
+  return before + m;
+}
+
+function current(s) {
+  const got = split(s), t = timeline(s);
+  if (s.debt > 0 && t.debt === null) return 'debt';
+  if (got.net < RULES.first) return 'net';
+  if (s.debt > 0) return 'debt';
+  if (got.net < netTarget(s)) return 'net';
+  const i = s.goals.findIndex((g, i) => got.goals[i] < g.amount);
+  return i < 0 ? 'invest' : 'g' + i;
+}
+
+/* The words for one pot: title, body, a two-bar reason and what to do. */
+function advice(s, key) {
+  const got = split(s), t = timeline(s), target = netTarget(s), save = gbp(s.save), now = current(s) === key;
+  const there = m => m === null
+    ? s.save ? `At ${save} a month that would take over 60 years.` : 'Add what you can save each month to see a date.'
+    : `At ${save} a month you’re there in ${when(m)}.`;
+  const payday = ['Move money on payday', 'Set up a standing order, so it’s saved before you can spend it.'];
+  const bonus = ['Get 50p for every £1', 'If you work and get Universal Credit, Help to Save adds a 50% bonus.', ['help']];
+  const spread = ['Spread your cash', `Only ${gbp(RULES.fscs)} per person is protected at each bank.`, ['fscs']];
+
+  if (key === 'net') {
+    if (got.net < RULES.first) {
+      const base = Math.max(100, s.have);
+      return {
+        title: `Get to ${gbp(RULES.first)} first`,
+        body: `Keep it in an easy-access savings account for emergencies. ${there(t.first)}${s.debt ? ' Keep paying at least the minimum on your debt.' : ''}`,
+        head: 'What adds more in a year',
+        why: [['Saving £50 more a month', 600, '£600'], [`Investing ${gbp(base)}`, base * RULES.growth, about(base * RULES.growth)]],
+        todo: [payday, ['Earn more', `Overtime, a better-paid role or a side job will add far more than investing ${gbp(base)}.`, ['jobs']], bonus],
+      };
+    }
+    const done = got.net >= target, pot = got.net;
+    return {
+      title: done ? 'Your safety net is done' : 'Finish your safety net',
+      body: done ? `Keep ${gbp(target)} in easy-access savings and leave it there for emergencies.`
+        : `${gbp(target - pot)} more gives you three months of essentials if your income stops. ${there(t.net)}`,
+      head: 'If shares fell by a third',
+      why: [[`${gbp(pot)} in savings`, pot, gbp(pot)], [`${gbp(pot)} in shares`, pot * 2 / 3, about(pot * 2 / 3)]],
+      todo: [['Use an easy-access account', 'You can take money out when you need it. Compare rates, as older accounts often pay little.', ['savings']],
+        s.have > RULES.fscs ? spread : ['Stay in your workplace pension', 'Your employer usually has to pay in too.', ['pension']], ...done ? [] : [bonus]],
+    };
+  }
+
+  if (key === 'debt') {
+    const stuck = t.debt === null, rest = s.debt - got.debt;
+    const advise = ['Talk to someone for free', 'StepChange helps across the UK. MK Money Lifeline is a separate local charity in Milton Keynes.', ['step', 'local']];
+    const dear = ['Pay the dearest debt first', 'Keep paying at least the minimum on everything else.'];
+    const zero = ['Look at a 0% balance transfer', 'It can pause the interest on card debt. Check the fee first.'];
+    return {
+      title: stuck ? 'Get free debt advice' : !rest ? `Clear your ${gbp(s.debt)} debt now` : got.debt ? `Put ${gbp(got.debt)} towards your debt` : 'Clear your debt next',
+      body: stuck ? s.save ? `${save} a month may not cover the interest on ${gbp(rest)}. An adviser can help you find a way to reduce it.` : 'If there’s nothing spare to pay it off with, an adviser can help you find a way forward.'
+        : !rest ? `You have enough, and you’d still have ${gbp(s.have - s.debt)} left.`
+        : `${got.debt ? `Then ${save}` : `${s.have < RULES.first ? `Once you have ${gbp(RULES.first)} set aside, ` : ''}${save}`} a month clears ${got.debt ? 'the rest' : 'it'} by ${when(t.debt)}, interest included.`,
+      head: '£1,000 over a year',
+      why: [['Owed on a card, it costs', 1000 * RULES.card, about(1000 * RULES.card)], ['In savings, it earns', 1000 * RULES.savings, about(1000 * RULES.savings)]],
+      todo: stuck ? [advise, dear] : rest ? [dear, zero, advise] : [['Check your next statement', 'A few days of interest can still appear after you’ve paid in full.'], ['Keep the habit', 'Save what you were paying towards it each month.']],
+    };
+  }
+
+  if (key === 'invest') {
+    const inv = got.invest, yrs = (1 + RULES.growth) ** 20, r = (1 + RULES.growth) ** (1 / 12) - 1;
+    const flat = inv || s.save * 240, grown = inv ? inv * yrs : s.save * (yrs - 1) / r;
+    const isa = ['Use a Stocks & Shares ISA', `What it makes is tax-free. You can add up to ${gbp(RULES.isa)} each tax year.`, ['isa']];
+    const broad = ['Keep it broad and low-cost', 'A fund that tracks shares worldwide spreads your money across thousands of companies.'];
+    const match = ['Check your pension match first', 'If your employer pays in more when you do, take all of it.', ['pension']];
+    const pension = ['Look at your pension too', 'You get tax relief on what you pay in, but can’t take it until 55, or 57 from April 2028.', ['pension']];
+    const adviser = ['Talk to a regulated adviser', 'Tax and pensions get complicated at this size. Check anyone on the FCA register first.', ['fca']];
+    return {
+      title: inv ? `${gbp(inv)} ready to invest` : now ? 'Time to start investing' : 'Then start investing',
+      body: `${inv || now ? '' : 'This comes last. '}Only invest money you can leave for five years or more${s.goals.length ? '' : ', and add anything you’ll need sooner as a goal'}. Shares will fall at times, and growth isn’t guaranteed.${inv > RULES.isa ? ` An ISA takes ${gbp(RULES.isa)} this tax year and more from 6 April.` : ''}`,
+      head: flat ? `${inv ? gbp(inv) : save + ' a month'} after 20 years, in today’s money` : '',
+      why: flat ? [['Invested at 5% a year', grown, about(grown)], ['Kept in savings', flat, about(flat)]] : [],
+      todo: inv > RULES.advice ? [adviser, isa, broad, spread] : inv > RULES.isa ? [isa, pension, broad, ...s.have > RULES.fscs ? [spread] : []] : [match, isa, broad],
+    };
+  }
+
+  const i = +key.slice(1), g = s.goals[i], rest = g.amount - got.goals[i], m = t[key], far = m > 60;
+  const name = g.name.trim() || 'Your goal', sooner = far ? invested(s, i) : timeline(s, s.save + 50)[key];
+  const wait = got.net < target ? 'your safety net' : s.goals.slice(0, i).find((g, j) => got.goals[j] < g.amount)?.name.trim();
+  const home = /\b(home|house|flat|deposit)\b/i.test(name);
+  return {
+    title: rest ? `${name}: ${gbp(rest)} to go` : `${name}: you have enough`,
+    body: !rest ? `Keep ${gbp(g.amount)} in savings until you need it.`
+      : `${wait ? `This comes after ${wait}. ` : ''}${there(m)}${m === null ? '' : far ? ' That’s over five years away, so investing could get you there sooner. It could also fall.' : ' Keep it in savings, not shares, as you’ll need it within five years.'}`,
+    head: rest && m ? 'How soon you’d get there' : '',
+    why: !rest || !m ? [] : far ? [['Kept in savings', m, when(m, 'short')], ['Invested at 5% a year', sooner, when(sooner, 'short')]]
+      : [[`Saving ${save} a month`, m, when(m, 'short')], [`Saving ${gbp(s.save + 50)} a month`, sooner, when(sooner, 'short')]],
+    todo: [...home ? [['Get a 25% bonus', 'A Lifetime ISA adds up to £1,000 a year towards a first home costing up to £450,000. Open it before you’re 40 and at least a year before you buy. Using it for anything else before 60 costs 25%.', ['lisa']]] : [],
+      ['Give it its own account', 'Easy access if you need it within a year. A fixed rate if you can lock it away.'], payday],
+  };
+}
+/* === end of money rules === */
+
+const $ = id => document.getElementById(id), KEY = 'mk-money';
+const example = () => ({ have: 700, spend: 1200, save: 200, debt: 0, goals: [], mine: false, all: false, v: 2 });
+const num = (n, d) => Number.isFinite(+n) && +n >= 0 ? Math.min(Math.round(+n), 99999999) : d;
+/* Version 1 opened with a £4,000 car nobody had chosen, so it is dropped from anything saved then. */
+const clean = d => { const e = example(); return { have: num(d.have, e.have), spend: num(d.spend, e.spend), save: num(d.save, e.save), debt: num(d.debt, e.debt),
+  goals: Array.isArray(d.goals) ? d.goals.filter(g => d.v || g?.name !== 'Car' || g?.amount !== 4000).slice(0, 3).map(g => ({ name: String(g?.name ?? ''), amount: num(g?.amount, 1000) })) : e.goals, mine: !!d.mine, all: !!d.all, v: 2 }; };
+let s = example(), picked = null, open = false, stored = true, undo = null, timer;
+
+/* Slider positions: the first fifth covers £0 to £1,000, the last £100,000 to £500,000. */
+const STOPS = [[0, 0], [200, 1000], [400, 5000], [600, 20000], [800, 100000], [1000, 500000]];
+const toMoney = p => { const i = Math.max(1, STOPS.findIndex(x => p <= x[0])), [a, x] = STOPS[i - 1], [b, y] = STOPS[i], n = x + (p - a) / (b - a) * (y - x);
+  const r = n < 1000 ? 10 : n < 5000 ? 50 : n < 20000 ? 100 : n < 100000 ? 500 : 5000; return Math.round(n / r) * r; };
+const toSlide = n => { const i = STOPS.findIndex(x => n <= x[1]); if (i < 0) return 1000; if (!i) return 0; const [a, x] = STOPS[i - 1], [b, y] = STOPS[i]; return a + (n - x) / (y - x) * (b - a); };
+
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+const show = (el, n) => { if (el !== document.activeElement) el.value = n.toLocaleString('en-GB'); el.parentNode.dataset.v = el.value || '0'; };
+const kind = k => k[0] === 'g' || k === 'add' ? 'goal' : k;
+
+/* Keep the card's arrow under the chosen stack, even when the stacks are scrolled. */
+function point(el) {
+  const at = el.getBoundingClientRect(), card = $('step').getBoundingClientRect();
+  $('step').style.setProperty('--x', Math.max(30, Math.min(card.width - 30, at.left + at.width / 2 - card.left)) + 'px');
+}
+
+function draw() {
+  const got = split(s), now = current(s), key = picked ?? now, a = advice(s, key), t = timeline(s);
+
+  show($('have'), s.have); show($('save'), s.save); show($('spend'), s.spend); show($('debt'), s.debt);
+  $('have').parentNode.style.setProperty('--n', Math.max(4, $('have').parentNode.dataset.v.length + 1));
+  const p = toSlide(s.have);
+  if ($('slide') !== document.activeElement || Math.abs(toMoney(+$('slide').value) - s.have) > 1) $('slide').value = p;
+  $('slide').style.setProperty('--p', `calc(15px + (100% - 30px)*${p / 1000})`);
+  $('slide').style.setProperty('--c', `var(--${kind(now)})`);
+  $('slide').setAttribute('aria-valuetext', gbp(s.have));
+  const half = s.mine && !s.all;
+  $('note').lastElementChild.hidden = !half;
+  setText($('note').firstElementChild, half ? '' : !s.mine ? 'Example numbers. Drag or type yours.' : stored ? 'Saved only on this device.' : 'Not saved when you close this page.');
+
+  const pots = [['net', 'Safety net', got.net, netTarget(s)], ...s.debt ? [['debt', 'Debt', got.debt, s.debt]] : [],
+    ...(s.goals.length ? s.goals.map((g, i) => ['g' + i, g.name.trim() || 'Goal', got.goals[i], g.amount]) : [['add', 'Your goal', 0, 0]]), ['invest', 'Invest', got.invest, RULES.isa]];
+  const box = $('pots'), room = (box.clientWidth - 28) / pots.length - 12, tight = room < 66, f = tight ? tiny : gbp;
+  box.classList.toggle('tight', tight);
+  if (box.dataset.keys !== String(pots.map(p => p[0]))) {
+    box.dataset.keys = pots.map(p => p[0]);
+    box.innerHTML = pots.map(([k]) => `<button class="pot" data-k="${k}" style="--c:var(--${kind(k)})"><em></em><span class="stack">${'<i></i>'.repeat(10)}</span><b></b><span></span></button>`).join('');
+  }
+  pots.forEach(([k, name, has, of], n) => {
+    const el = box.children[n], add = k === 'add', level = add ? 0 : of ? has / of : 1;
+    if (!add) el.setAttribute('aria-pressed', k === key);
+    el.setAttribute('aria-label', add ? 'Choose a goal' : `${name}: ${gbp(has)}${k === 'invest' ? '' : ` of ${gbp(of)}`}`);
+    setText(el.children[0], add ? '\u00a0' : k === 'invest' ? tight ? tiny(of) : `${room < 90 ? tiny(of) : gbp(of)} ISA` : f(of));
+    [...el.children[1].children].forEach((i, n) => i.style.setProperty('--f', Math.max(0, Math.min(1, level * 10 - n)).toFixed(3)));
+    setText(el.children[2], name); setText(el.children[3], add ? 'Choose one' : f(has));
+    if (k === key) point(el);
+  });
+
+  $('step').style.setProperty('--fc', { net: '#00799a', debt: '#cf1f3c', goal: '#6a3bbd', invest: '#c24e00' }[kind(key)]);
+  setText($('title'), a.title); setText($('body'), a.body); setText($('head'), a.head);
+  $('head').hidden = !a.head;
+  const top = Math.max(1, ...a.why.map(w => w[1]));
+  const why = $('why');
+  if (why.children.length !== a.why.length) why.innerHTML = a.why.map(() => '<div class="bar"><span></span><b></b><i></i></div>').join('');
+  a.why.forEach(([label, n, text], i) => {
+    const el = why.children[i];
+    el.classList.toggle('less', i === 1);
+    setText(el.children[0], label); setText(el.children[1], text); el.children[2].style.setProperty('--w', n / top * 100 + '%');
+  });
+  const todo = a.todo.map(([b, p, links = []]) => `<li><b>${b.replace(/&/g, '&amp;')}</b><p>${p}</p>${links.map(l => `<a href="${LINKS[l][1]}">${LINKS[l][0]}</a>`).join('')}</li>`).join('');
+  if ($('todo').dataset.html !== todo) $('todo').innerHTML = $('todo').dataset.html = todo;
+
+  const rows = $('rows');
+  if (rows.children.length !== s.goals.length) {
+    rows.innerHTML = s.goals.map((g, i) => `<div class="row goal"><div><input class="name" id="name${i}" maxlength="20" autocomplete="off" aria-label="Goal name"><small></small></div><label class="m"><input id="amount${i}" inputmode="numeric" autocomplete="off"></label><button class="x" data-i="${i}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>`).join('');
+    s.goals.forEach((g, i) => {
+      money($('amount' + i), n => s.goals[i].amount = n);
+      $('name' + i).addEventListener('input', e => { s.goals[i].name = e.target.value; changed(); });
+      $('name' + i).addEventListener('keydown', e => e.key === 'Enter' && e.target.blur());
+    });
+  }
+  s.goals.forEach((g, i) => {
+    const el = rows.children[i], m = t['g' + i], name = g.name.trim() || 'goal';
+    if ($('name' + i) !== document.activeElement) $('name' + i).value = g.name;
+    show($('amount' + i), g.amount);
+    $('amount' + i).setAttribute('aria-label', `Amount for ${name}`);
+    el.querySelector('.x').setAttribute('aria-label', `Remove ${name}`);
+    setText(el.querySelector('small'), m === 0 ? 'You have enough' : m === null ? s.save ? 'Over 60 years away' : 'Add a monthly amount' : when(m));
+  });
+  const some = s.goals.length;
+  $('ask').hidden = some > 0;
+  $('add').hidden = !some || some >= 3;
+  openKinds(open && some < 3);
+}
+
+function keep() { try { localStorage.setItem(KEY, JSON.stringify(s)); stored = true; } catch { stored = false; } }
+function changed() { s.mine = true; picked = null; keep(); draw(); }
+
+/* Money fields: commas as you type, with the cursor kept in place. */
+function money(el, set) {
+  el.addEventListener('input', () => {
+    const seen = el.value.slice(0, el.selectionStart).replace(/[^\d.]/g, '').length;
+    const [whole, pence] = el.value.replace(/[^\d.]/g, '').split('.');
+    const n = Math.min(+whole || 0, 99999999);
+    el.value = (whole ? n.toLocaleString('en-GB') : '') + (pence === undefined ? '' : '.' + pence.slice(0, 2));
+    let i = 0, k = 0;
+    while (k < seen && i < el.value.length) if (/[\d.]/.test(el.value[i++])) k++;
+    el.setSelectionRange(i, i);
+    set(n); changed();
+  });
+  el.addEventListener('focus', () => requestAnimationFrame(() => el.setSelectionRange(0, el.value.length)));
+  el.addEventListener('keydown', e => e.key === 'Enter' && el.blur());
+  el.addEventListener('blur', () => draw());
+}
+for (const k of ['have', 'save', 'spend', 'debt']) money($(k), n => { s[k] = n; if (k !== 'have') s.all = true; });
+$('slide').addEventListener('input', e => { s.have = toMoney(+e.target.value); changed(); });
+
+const go = el => el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+$('pots').addEventListener('click', e => {
+  const b = e.target.closest('.pot'); if (!b) return;
+  if (b.dataset.k === 'add') { go($('goals')); $('kinds').firstElementChild.focus({ preventScroll: true }); return; }
+  picked = b.dataset.k; draw();
+});
+
+/* The link under the slider goes to the other numbers without touching the address. */
+$('note').lastElementChild.addEventListener('click', e => { e.preventDefault(); go($('numbers')); $('save').focus({ preventScroll: true }); });
+
+/* Goals */
+function openKinds(on) { open = on; $('add').setAttribute('aria-expanded', on); $('kinds').hidden = s.goals.length > 0 && !on; }
+$('kinds').innerHTML = KINDS.map(([name], i) => `<button data-i="${i}">${name}</button>`).join('');
+$('add').addEventListener('click', () => openKinds($('kinds').hidden));
+$('kinds').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [name, amount] = KINDS[b.dataset.i], other = name === 'Something else';
+  s.goals.push({ name: other ? '' : name, amount });
+  openKinds(false); changed();
+  const i = s.goals.length - 1;
+  if (other) $('name' + i).placeholder = 'Name your goal';
+  $((other ? 'name' : 'amount') + i).focus();
+});
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('.x'); if (!b) return;
+  const i = +b.dataset.i, name = s.goals[i].name.trim() || 'Goal';
+  remember(`${name} removed`);
+  s.goals.splice(i, 1); $('rows').innerHTML = ''; changed();
+});
+
+/* Undo for anything that deletes */
+function remember(text) {
+  undo = JSON.stringify(s);
+  setText($('toast').firstElementChild, text); $('toast').hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 7000);
+}
+$('toast').lastElementChild.addEventListener('click', () => { s = clean(JSON.parse(undo)); $('toast').hidden = true; $('rows').innerHTML = ''; picked = null; keep(); draw(); });
+$('reset').addEventListener('click', () => {
+  remember('Back to the example');
+  s = example(); picked = null; $('rows').innerHTML = '';
+  try { localStorage.removeItem(KEY); } catch {}
+  draw(); scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+$('pots').addEventListener('scroll', () => point(document.querySelector('.pot[aria-pressed=true]')), { passive: true });
+addEventListener('resize', draw);
+
+let saved;
+try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { stored = false; }
+if (saved) s = clean(saved);
+draw();
+document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>
